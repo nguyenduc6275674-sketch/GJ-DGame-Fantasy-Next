@@ -1,6 +1,7 @@
 using DGame;
 using GameProto;
 using UnityEngine;
+using UnityEngine.UI;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -39,6 +40,9 @@ namespace GameLogic
         private float m_arrowLoopDelayTime;
         private Vector2 m_defaultTipsSize;
         private UIImage m_uiImgGuideMask;
+        private Image m_imgSkip;
+        private Text m_textSkip;
+        private Sprite m_spriteEnglishSkip;
         private GuideClickListener m_guideClickListener;
         private bool m_waitWeakGuideInput;
         private bool m_pendingWeakGuideComplete;
@@ -61,6 +65,9 @@ namespace GameLogic
             InitGuideMaskMaterial();
             InitGuideMaskImage();
             InitTipsDefaultSize();
+            m_imgSkip = m_btnSkip.image;
+            m_textSkip = m_btnSkip.GetComponentInChildren<Text>(true);
+            m_spriteEnglishSkip = m_imgSkip.sprite;
             HideUnusedGuideNodes();
         }
 
@@ -782,6 +789,13 @@ namespace GameLogic
 
         private void ApplySkippable(bool skippable)
         {
+            if (skippable)
+            {
+                // V1.1 art contains the English label. Keep the existing label in other languages.
+                bool showEnglishArt = GameModule.LocalizationModule.CurrentLanguage == LocalAreaType.EN && m_spriteEnglishSkip != null;
+                m_imgSkip.sprite = showEnglishArt ? m_spriteEnglishSkip : null;
+                m_textSkip.enabled = !showEnglishArt;
+            }
             m_btnSkip.SetActive(skippable);
         }
 
